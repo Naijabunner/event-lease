@@ -160,7 +160,7 @@ export function StaffView({ id, isAdmin }: { id: number; isAdmin: boolean }) {
         <BrandStripe />
         <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-start sm:justify-between sm:p-8">
           <div className="min-w-0 space-y-2">
-            <Eyebrow>Staff{staff.department ? ` · ${staff.department}` : ""}</Eyebrow>
+            <Eyebrow>Staff</Eyebrow>
             <h1 className="font-pt_sans text-3xl leading-tight font-bold break-words sm:text-5xl">{staff.name}</h1>
             <StatusBadge checkedIn={staff.checked_in} />
           </div>

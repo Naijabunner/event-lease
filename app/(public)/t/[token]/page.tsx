@@ -24,7 +24,7 @@ export default async function StaffTicketPage({ params }: { params: Promise<{ to
     <div className="space-y-10">
       <TicketCard
         event={event}
-        eyebrow={`Staff${staff.department ? ` · ${staff.department}` : ""}`}
+        eyebrow="Staff"
         name={staff.name}
         code={staff.code}
         qr={await qrSvg(staff.code)}

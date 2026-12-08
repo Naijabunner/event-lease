@@ -13,7 +13,7 @@ export const GET = route(async (_req, ctx) => {
   const sql = getSql();
 
   const [staffRows, guests, settings] = await Promise.all([
-    sql`SELECT id, name, code, department, guest_limit, guest_counter,
+    sql`SELECT id, name, code, guest_limit, guest_counter,
                checked_in, checked_in_at, checked_in_by
         FROM staff WHERE id = ${id}`,
     sql`SELECT id, kind, age, code, name, phone, status, checked_in, checked_in_at, checked_in_by,

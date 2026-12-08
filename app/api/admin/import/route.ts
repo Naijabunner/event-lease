@@ -8,7 +8,7 @@ import { ImportBody, ImportRow } from "@/lib/validation";
 /* -------------------------------------------------------------------------- */
 // Rows are upserted by code. Existing check-ins and guest counters are never touched.
 
-type Row = { line: number; name: string; code: string; department: string | null; guest_limit: number | null };
+type Row = { line: number; name: string; code: string; guest_limit: number | null };
 type PreviewRow = Row & { status: "new" | "update"; warning?: string };
 
 export const POST = route(async (req) => {
@@ -71,17 +71,15 @@ export const POST = route(async (req) => {
       SELECT * FROM unnest(
         ${valid.map((r) => r.name)}::text[],
         ${codes}::text[],
-        ${valid.map((r) => r.department)}::text[],
         ${valid.map((r) => r.guest_limit)}::int[]
-      ) AS t(name, code, department, guest_limit)
+      ) AS t(name, code, guest_limit)
     ), up AS (
-      INSERT INTO staff (name, code, department, guest_limit)
-      SELECT name, code, department,
+      INSERT INTO staff (name, code, guest_limit)
+      SELECT name, code,
              COALESCE(guest_limit, (SELECT default_guest_limit FROM settings WHERE id = 1), 2)
       FROM input
       ON CONFLICT (code) DO UPDATE
         SET name = EXCLUDED.name,
-            department = EXCLUDED.department,
             guest_limit = COALESCE(
               (SELECT i.guest_limit FROM input i WHERE i.code = EXCLUDED.code),
               staff.guest_limit)

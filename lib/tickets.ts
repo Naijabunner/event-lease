@@ -11,7 +11,6 @@ export type TicketStaff = {
   id: number;
   name: string;
   code: string;
-  department: string | null;
   guest_limit: number;
   checked_in: boolean;
   checked_in_at: string | null;
@@ -20,7 +19,7 @@ export type TicketStaff = {
 export async function getStaffByToken(token: string) {
   if (!TicketToken.safeParse(token).success) return null;
   const [staff] = await getSql()`
-    SELECT id, name, code, department, guest_limit, checked_in, checked_in_at
+    SELECT id, name, code, guest_limit, checked_in, checked_in_at
     FROM staff WHERE access_token = ${token}`;
   return (staff as TicketStaff | undefined) ?? null;
 }
@@ -42,7 +41,7 @@ export async function getGuestTicket(token: string) {
   if (!TicketToken.safeParse(token).success) return null;
   const [row] = await getSql()`
     SELECT g.kind, g.age, g.code, g.name, g.status, g.checked_in, g.checked_in_at,
-           s.name AS host_name, s.code AS host_code, s.department AS host_department
+           s.name AS host_name, s.code AS host_code
     FROM guests g JOIN staff s ON s.id = g.staff_id
     WHERE g.access_token = ${token}`;
   return (
@@ -57,7 +56,6 @@ export async function getGuestTicket(token: string) {
           checked_in_at: string | null;
           host_name: string;
           host_code: string;
-          host_department: string | null;
         }
       | undefined) ?? null
   );

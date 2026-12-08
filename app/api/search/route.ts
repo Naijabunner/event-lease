@@ -19,7 +19,7 @@ export const GET = route(async (req) => {
 
   const [staff, guests] = (await Promise.all([
     sql`
-      SELECT id, name, code, department, checked_in, guest_limit,
+      SELECT id, name, code, checked_in, guest_limit,
              (SELECT count(*) FROM guests g
                WHERE g.staff_id = staff.id AND g.status = 'active' AND g.kind = 'guest')::int AS guest_count,
              (SELECT count(*) FROM guests g
@@ -31,7 +31,7 @@ export const GET = route(async (req) => {
       LIMIT 15`,
     sql`
       SELECT g.id, g.kind, g.age, g.name, g.code, g.checked_in, s.id AS staff_id,
-             s.name AS host_name, s.code AS host_code, s.department AS host_department,
+             s.name AS host_name, s.code AS host_code,
              'guest' AS type
       FROM guests g JOIN staff s ON s.id = g.staff_id
       WHERE g.status = 'active'

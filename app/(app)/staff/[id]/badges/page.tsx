@@ -17,7 +17,7 @@ export default async function BadgesPage({ params }: { params: Promise<{ id: str
   const sql = getSql();
 
   const [[staff], guests] = await Promise.all([
-    sql`SELECT id, name, code, department FROM staff WHERE id = ${id}`,
+    sql`SELECT id, name, code FROM staff WHERE id = ${id}`,
     sql`SELECT id, kind, age, code, name FROM guests
         WHERE staff_id = ${id} AND status = 'active' ORDER BY kind DESC, id`,
   ]);
@@ -25,7 +25,7 @@ export default async function BadgesPage({ params }: { params: Promise<{ id: str
 
   const badges = await Promise.all(
     [
-      { code: staff.code as string, name: staff.name as string, line: (staff.department as string) || "Staff" },
+      { code: staff.code as string, name: staff.name as string, line: "Staff" },
       ...guests.map((g) => ({
         code: g.code as string,
         name: g.name as string,

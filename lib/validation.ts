@@ -58,7 +58,6 @@ export const StaffCode = z
 export const ImportRow = z.object({
   name: trimmed(2, 100),
   code: StaffCode,
-  department: z.string().trim().max(80).optional().transform((v) => v || null),
   guest_limit: z.preprocess(
     (v) => (v === "" || v === undefined || v === null ? null : Number(v)),
     z.number({ error: "guest_limit must be a number" }).int().min(0).max(50).nullable(),

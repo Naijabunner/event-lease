@@ -5,7 +5,6 @@ CREATE TABLE IF NOT EXISTS staff (
   id            SERIAL PRIMARY KEY,
   name          TEXT NOT NULL,
   code          TEXT NOT NULL UNIQUE,
-  department    TEXT,
   guest_limit   INT  NOT NULL DEFAULT 2 CHECK (guest_limit >= 0),
   guest_counter INT  NOT NULL DEFAULT 0,   -- only ever goes up: guest codes are never reissued
   checked_in    BOOLEAN NOT NULL DEFAULT FALSE,
@@ -70,3 +69,6 @@ ALTER TABLE guests ADD COLUMN IF NOT EXISTS age INT CHECK (age BETWEEN 0 AND 15)
 -- Shareable ticket link per guest/child (/ticket/<token>).
 ALTER TABLE guests ADD COLUMN IF NOT EXISTS access_token TEXT NOT NULL UNIQUE
   DEFAULT replace(gen_random_uuid()::text, '-', '');
+
+-- v3: departments are no longer used.
+ALTER TABLE staff DROP COLUMN IF EXISTS department;

@@ -135,8 +135,8 @@ export function SearchView() {
                   </div>
                   <p className="mt-1 truncate text-sm text-ink-muted transition-colors group-hover:text-white/70">
                     {r.type === "staff"
-                      ? r.department || "No department"
-                      : `${r.kind === "child" ? "Child" : "Guest"} of ${shortName(r.host_name)} (${r.host_code})${r.host_department ? ` · ${r.host_department}` : ""}`}
+                      ? "Staff"
+                      : `${r.kind === "child" ? "Child" : "Guest"} of ${shortName(r.host_name)} (${r.host_code})`}
                   </p>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     <StatusBadge checkedIn={r.checked_in} />

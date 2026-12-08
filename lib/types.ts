@@ -7,7 +7,6 @@ export type StaffResult = {
   id: number;
   name: string;
   code: string;
-  department: string | null;
   checked_in: boolean;
   guest_count: number;
   child_count: number;
@@ -27,7 +26,6 @@ export type GuestResult = {
   staff_id: number;
   host_name: string;
   host_code: string;
-  host_department: string | null;
 };
 
 export type SearchResult = StaffResult | GuestResult;
@@ -54,8 +52,7 @@ export type StaffDetail = {
     id: number;
     name: string;
     code: string;
-    department: string | null;
-    guest_limit: number;
+      guest_limit: number;
     guest_counter: number;
     checked_in: boolean;
     checked_in_at: string | null;
@@ -87,7 +84,6 @@ export type AdminStaffRow = {
   id: number;
   name: string;
   code: string;
-  department: string | null;
   guest_limit: number;
   guest_count: number;
   child_count: number;

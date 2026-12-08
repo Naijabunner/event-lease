@@ -178,10 +178,10 @@ function SettingsPanel() {
 type Preview = {
   summary: { total: number; newCount: number; updateCount: number; errorCount: number };
   errors: { line: number; message: string }[];
-  preview: { line: number; name: string; code: string; department: string | null; guest_limit: number | null; status: "new" | "update"; warning?: string }[];
+  preview: { line: number; name: string; code: string; guest_limit: number | null; status: "new" | "update"; warning?: string }[];
 };
 
-const TEMPLATE = "data:text/csv;charset=utf-8," + encodeURIComponent("name,code,department,guest_limit\nOlawale Thompson,OAT,Operations,2\n");
+const TEMPLATE = "data:text/csv;charset=utf-8," + encodeURIComponent("name,code,guest_limit\nOlawale Thompson,OAT,2\n");
 
 function ImportPanel() {
   const [rows, setRows] = useState<Record<string, string>[] | null>(null);
@@ -200,7 +200,7 @@ function ImportPanel() {
     const table = parseCsv(await file.text());
     const header = table[0]?.map((h) => h.trim().toLowerCase().replace(/\s+/g, "_"));
     if (!header || !header.includes("name") || !header.includes("code")) {
-      setFileError("The first row must be a header with at least: name, code (optional: department, guest_limit)");
+      setFileError("The first row must be a header with at least: name, code (optional: guest_limit)");
       return;
     }
     const parsed = table.slice(1).map((r) => Object.fromEntries(header.map((h, i) => [h, r[i]?.trim() ?? ""])));
@@ -240,7 +240,7 @@ function ImportPanel() {
     <Section title="Import staff list">
       <Card brutal className="space-y-4 p-5">
         <p className="text-sm text-ink-muted">
-          Upload a CSV with columns <code className="bg-black px-1 font-inter text-xs text-white">name, code, department, guest_limit</code>. Codes must be
+          Upload a CSV with columns <code className="bg-black px-1 font-inter text-xs text-white">name, code, guest_limit</code>. Codes must be
           unique letters/digits (no hyphens). Existing codes are updated; check-ins and guest codes are kept.{" "}
           <a href={TEMPLATE} download="staff-template.csv" className="font-bold text-black underline underline-offset-2">
             Download template
@@ -294,7 +294,7 @@ function ImportPanel() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-bold">{r.name}</p>
                     <p className="truncate text-ink-muted">
-                      {r.department || "-"} · limit {r.guest_limit ?? "default"}
+                      Guest limit {r.guest_limit ?? "default"}
                     </p>
                     {r.warning && (
                       <p className="flex items-center gap-1 text-warning">
@@ -372,7 +372,7 @@ function StaffLimits() {
       <input
         type="search"
         className={inputClass}
-        placeholder="Filter by name, code or department"
+        placeholder="Filter by name or code"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
@@ -393,7 +393,6 @@ function StaffLimits() {
                 </a>
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
-                <span>{r.department || "-"}</span>
                 <StatusBadge checkedIn={r.checked_in} />
                 <span>
                   {r.guest_count} guest{r.guest_count === 1 ? "" : "s"}
