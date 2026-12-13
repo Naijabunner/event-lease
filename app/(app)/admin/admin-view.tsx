@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 import { toast } from "sonner";
 import { api, ApiClientError } from "@/lib/client";
 import { parseCsv } from "@/lib/csv";
 import { useDebounced } from "@/hooks/use-debounced";
 import { LiveStats } from "@/components/live-stats";
-import { Check, Download, FileSpreadsheet, Link2, Lock, LockOpen, Minus, Plus, RotateCcw, Ticket, TriangleAlert } from "lucide-react";
-import { Badge, Button, Card, CodeChip, Eyebrow, Spinner, StatusBadge, cx, inputClass } from "@/components/ui";
+import { Check, Download, FileSpreadsheet, Link2, UserPlus, Lock, LockOpen, Minus, Plus, RotateCcw, Ticket, TriangleAlert } from "lucide-react";
+import { Badge, Button, Card, CodeChip, Eyebrow, Field, Spinner, StatusBadge, cx, inputClass } from "@/components/ui";
 import type { AdminStaffRow, Settings } from "@/lib/types";
 
 /* -------------------------------------------------------------------------- */
@@ -48,8 +48,9 @@ export function AdminView() {
       </Section>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        <SettingsPanel />
+        <AddStaffPanel />
         <ImportPanel />
+        <SettingsPanel />
       </div>
 
       <StaffLimits />
@@ -183,7 +184,115 @@ type Preview = {
 
 const TEMPLATE = "data:text/csv;charset=utf-8," + encodeURIComponent("name,code,guest_limit\nOlawale Thompson,OAT,2\n");
 
+/* -------------------------------- Add staff -------------------------------- */
+
+/** Refresh every cached staff-list query (whatever filter it was loaded with). */
+function useRefreshStaffLists() {
+  const { mutate } = useSWRConfig();
+  return () => mutate((key) => typeof key === "string" && key.startsWith("/api/admin/staff"));
+}
+
+function AddStaffPanel() {
+  const refreshStaff = useRefreshStaffLists();
+  const [name, setName] = useState("");
+  const [code, setCode] = useState("");
+  const [limit, setLimit] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [added, setAdded] = useState<AdminStaffRow | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      const row = await api<AdminStaffRow>("/api/admin/staff", {
+        method: "POST",
+        body: { name, code, guest_limit: limit === "" ? null : Number(limit) },
+      });
+      setAdded(row);
+      setCopied(false);
+      setName("");
+      setCode("");
+      setLimit("");
+      refreshStaff();
+      toast.success(`${row.name} (${row.code}) added`);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function copyLink(row: AdminStaffRow) {
+    const url = `${window.location.origin}/t/${row.access_token}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      window.prompt("Copy this ticket link:", url);
+    }
+  }
+
+  return (
+    <Section title="Add a staff member">
+      <Card brutal className="space-y-4 p-5">
+        <form onSubmit={submit} className="space-y-4">
+          <Field label="Full name">
+            <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={100} autoComplete="off" />
+          </Field>
+          <div className="grid grid-cols-[1fr_7rem] gap-3">
+            <Field label="Staff code" hint="Letters and digits only, e.g. OAT">
+              <input
+                className={cx(inputClass, "font-inter font-bold tracking-wider uppercase")}
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12))}
+                required
+                autoCapitalize="characters"
+                autoComplete="off"
+                spellCheck={false}
+              />
+            </Field>
+            <Field label="Guests">
+              <input
+                className={inputClass}
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={50}
+                value={limit}
+                onChange={(e) => setLimit(e.target.value)}
+                placeholder="Default"
+              />
+            </Field>
+          </div>
+          {error && <p className="border-l-4 border-accent-orange bg-danger-soft px-4 py-3 text-sm font-bold text-danger">{error}</p>}
+          <Button type="submit" className="w-full" loading={busy}>
+            <UserPlus className="size-5" aria-hidden /> Add staff
+          </Button>
+        </form>
+
+        {added && (
+          <div className="flex flex-wrap items-center gap-3 border-l-4 border-lease bg-success-soft px-4 py-3">
+            <CodeChip code={added.code} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-inter font-bold">{added.name}</p>
+              <p className="text-sm text-ink-muted">Added with {added.guest_limit} guest slots. Send them their ticket link.</p>
+            </div>
+            <Button variant="outline" size="sm" onClick={() => copyLink(added)}>
+              {copied ? <Check className="size-4" /> : <Link2 className="size-4" />}
+              {copied ? "Copied" : "Copy ticket link"}
+            </Button>
+          </div>
+        )}
+      </Card>
+    </Section>
+  );
+}
+
 function ImportPanel() {
+  const refreshStaff = useRefreshStaffLists();
   const [rows, setRows] = useState<Record<string, string>[] | null>(null);
   const [fileName, setFileName] = useState("");
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -226,6 +335,7 @@ function ImportPanel() {
     try {
       await api("/api/admin/import", { method: "POST", body: { rows, commit: true } });
       toast.success(`Imported: ${preview?.summary.newCount} new, ${preview?.summary.updateCount} updated`);
+      refreshStaff();
       setRows(null);
       setPreview(null);
       setFileName("");

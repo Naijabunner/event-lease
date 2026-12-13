@@ -30,4 +30,13 @@ async function run(file) {
 }
 
 await run("schema.sql");
-if (process.argv.includes("--seed")) await run("seed.sql");
+if (process.argv.includes("--seed")) {
+  // Mock codes can collide with real ones (the seed upserts by code), so never
+  // seed over real data unless explicitly forced.
+  const [{ n }] = await sql`SELECT count(*)::int AS n FROM staff`;
+  if (n > 0 && !process.argv.includes("--force")) {
+    console.error(`✗ Not seeding: staff table already has ${n} rows (real data?). Re-run with --force to overwrite matching codes.`);
+    process.exit(1);
+  }
+  await run("seed.sql");
+}

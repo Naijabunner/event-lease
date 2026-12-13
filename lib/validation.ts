@@ -64,6 +64,12 @@ export const ImportRow = z.object({
   ),
 });
 
+export const AddStaffBody = z.object({
+  name: trimmed(2, 100),
+  code: StaffCode,
+  guest_limit: z.number().int().min(0).max(50).nullable().optional(),
+});
+
 export const ImportBody = z.object({
   rows: z.array(z.unknown()).min(1).max(5000),
   commit: z.boolean().default(false),
